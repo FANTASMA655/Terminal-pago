@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Terminal de Pago</title>
+<style>
+body{
+  background:#1c1c1c;
+  font-family:Arial, sans-serif;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  height:100vh;
+  color:white;
+}
+.terminal{
+  width:320px;
+  background:#0a3cff;
+  border-radius:25px;
+  padding:15px;
+  box-shadow:0 15px 30px rgba(0,0,0,.6);
+}
+.pantalla{
+  background:#fff;
+  color:#000;
+  border-radius:20px;
+  padding:15px;
+  text-align:center;
+}
+.comercio{
+  font-weight:bold;
+  margin-bottom:5px;
+}
+.monto{
+  font-size:34px;
+  margin:10px 0;
+}
+.nfc{
+  margin:10px auto;
+  width:60px;
+  height:60px;
+  border:3px solid #0a3cff;
+  border-radius:50%;
+  animation:pulse 1.5s infinite;
+}
+@keyframes pulse{
+  0%{transform:scale(1);}
+  50%{transform:scale(1.2);}
+  100%{transform:scale(1);}
+}
+.teclado{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:8px;
+  margin-top:10px;
+}
+button{
+  padding:14px;
+  font-size:18px;
+  border:none;
+  border-radius:10px;
+}
+.num{background:#eee;}
+.acc{background:#000;color:white;}
+.pagar{
+  width:100%;
+  margin-top:10px;
+  padding:15px;
+  background:#0a3cff;
+  color:white;
+  font-size:20px;
+  border-radius:15px;
+}
+.voucher{
+  display:none;
+  background:white;
+  color:black;
+  padding:15px;
+  border-radius:15px;
+  margin-top:10px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="terminal">
+  <div class="pantalla">
+    <div class="comercio">Lácteos San Antonio</div>
+    <div class="monto">Q <span id="monto">0</span></div>
+
+    <div class="nfc"></div>
+    <small>Acerque tarjeta</small>
+
+    <div class="teclado">
+      <button class="num" onclick="add(7)">7</button>
+      <button class="num" onclick="add(8)">8</button>
+      <button class="num" onclick="add(9)">9</button>
+      <button class="acc" onclick="clearAll()">C</button>
+
+      <button class="num" onclick="add(4)">4</button>
+      <button class="num" onclick="add(5)">5</button>
+      <button class="num" onclick="add(6)">6</button>
+      <button class="acc" onclick="del()">←</button>
+
+      <button class="num" onclick="add(1)">1</button>
+      <button class="num" onclick="add(2)">2</button>
+      <button class="num" onclick="add(3)">3</button>
+      <button class="acc" onclick="pay()">✔</button>
+
+      <button class="num" onclick="add(0)">0</button>
+      <button class="num" onclick="add('00')">00</button>
+    </div>
+
+    <div class="voucher" id="voucher"></div>
+  </div>
+</div>
+
+<audio id="beep">
+  <source src="https://actions.google.com/sounds/v1/cartoon/wood_plank_flicks.ogg">
+</audio>
+
+<script>
+let amount="0";
+let history=JSON.parse(localStorage.getItem("historial"))||[];
+
+function add(n){
+ if(amount==="0") amount="";
+ amount+=n;
+ update();
+}
+
+function update(){
+ document.getElementById("monto").innerText=amount;
+}
+
+function clearAll(){
+ amount="0";
+ update();
+}
+
+function del(){
+ amount=amount.slice(0,-1)||"0";
+ update();
+}
+
+function pay(){
+ let beep=document.getElementById("beep");
+ beep.play();
+
+ let date=new Date().toLocaleString();
+ let total="Q "+amount;
+
+ history.push({date,total});
+ localStorage.setItem("historial",JSON.stringify(history));
+
+ document.getElementById("voucher").innerHTML=`
+ <strong>VOUCHER</strong><br>
+ Comercio: Lácteos San Antonio<br>
+ Fecha: ${date}<br>
+ Monto: ${total}<br>
+ Estado: APROBADO<br>
+ Gracias por su compra
+ `;
+ document.getElementById("voucher").style.display="block";
+
+ amount="0";
+ update();
+}
+</script>
+
+</body>
+</html>
